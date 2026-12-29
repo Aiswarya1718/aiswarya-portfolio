@@ -1,7 +1,7 @@
 /* ==========================================================================
    Aiswarya Augustine — Portfolio Interactive Logic
    ========================================================================== */
-
+ 
 document.addEventListener('DOMContentLoaded', () => {
   // Footer Year
   const yearEl = document.getElementById('year');
