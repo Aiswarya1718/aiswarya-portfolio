@@ -402,7 +402,6 @@ document.addEventListener('DOMContentLoaded', () => {
     contact: () => [
       `<span class="t-accent">Reach Out:</span>`,
       `  Email    : aiswaryaaugustine18@gmail.com`,
-      `  Phone    : +91 8590755172`,
       `  LinkedIn : https://linkedin.com/in/aiswarya`,
       `  Location : Bangalore, India`
     ].join('\n')
