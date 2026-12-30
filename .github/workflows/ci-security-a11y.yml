@@ -1,0 +1,31 @@
+name: Portfolio Security, Performance & Accessibility Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  static-security-gate:
+    name: Static Security & Web Craft Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify CSP, Zero DOM XSS Sinks, Zero Secrets & CSS Craft
+        run: |
+          set -e
+          grep -q 'Content-Security-Policy' index.html
+          grep -q 'Referrer-Policy' index.html
+          grep -q 'rel="icon"' index.html
+          grep -q 'prefers-reduced-motion' styles.css
+          grep -q ':focus-visible' styles.css
+          ! grep -rnE 'innerHTML|insertAdjacentHTML|document\.write|eval\(' script.js
+          ! grep -rnE 'transition:\s*all\b' styles.css
+          ! grep -rnE '(AKIA|ASIA)[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|BEGIN (RSA|EC|OPENSSH) PRIVATE KEY' .
+          echo "PASS: All portfolio security, performance, and accessibility static gates succeeded!"

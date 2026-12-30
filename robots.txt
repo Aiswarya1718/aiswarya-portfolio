@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://aiswarya1718.github.io/aiswarya-portfolio/sitemap.xml

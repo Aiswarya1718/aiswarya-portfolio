@@ -3,16 +3,35 @@
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
+  const prefersReducedMotion =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const safeGetStorage = (key) => {
+    try {
+      return window.localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  const safeSetStorage = (key, val) => {
+    try {
+      window.localStorage.setItem(key, val);
+    } catch {
+      // Ignore storage restrictions in private browsing
+    }
+  };
+
   // Footer Year
   const yearEl = document.getElementById('year');
   if (yearEl) yearEl.textContent = new Date().getFullYear();
 
   /* ------------------------------------------------------------------------
-     1. Theme Toggle (Dark default, persisted in localStorage)
+     1. Theme Toggle (Dark default, persisted safely in localStorage)
      ------------------------------------------------------------------------ */
   const themeToggle = document.getElementById('themeToggle');
   const root = document.documentElement;
-  const savedTheme = localStorage.getItem('aa-theme');
+  const savedTheme = safeGetStorage('aa-theme');
   if (savedTheme === 'light') {
     root.setAttribute('data-theme', 'light');
   }
@@ -21,10 +40,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const isLight = root.getAttribute('data-theme') === 'light';
     if (isLight) {
       root.removeAttribute('data-theme');
-      localStorage.setItem('aa-theme', 'dark');
+      safeSetStorage('aa-theme', 'dark');
     } else {
       root.setAttribute('data-theme', 'light');
-      localStorage.setItem('aa-theme', 'light');
+      safeSetStorage('aa-theme', 'light');
     }
   });
 
@@ -94,13 +113,21 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!target) return;
       e.preventDefault();
       const top = href === '#top' ? 0 : Math.max(0, target.getBoundingClientRect().top + window.scrollY - getNavHeight());
-      window.scrollTo({ top, behavior: 'smooth' });
+      window.scrollTo({ top, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       if (href !== '#top') setActiveNav(target.id);
       history.replaceState(null, '', href);
     });
   });
 
-  window.addEventListener('scroll', onScroll, { passive: true });
+  let scrollRafPending = false;
+  window.addEventListener('scroll', () => {
+    if (scrollRafPending) return;
+    scrollRafPending = true;
+    requestAnimationFrame(() => {
+      onScroll();
+      scrollRafPending = false;
+    });
+  }, { passive: true });
   onScroll();
 
   /* ------------------------------------------------------------------------
@@ -113,6 +140,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const prefix = el.dataset.prefix || '';
     const suffix = el.dataset.suffix || '';
+    if (prefersReducedMotion) {
+      el.textContent = `${prefix}${target.toLocaleString()}${suffix}`;
+      return;
+    }
     const duration = 1100;
     const start = performance.now();
 
@@ -259,51 +290,81 @@ document.addEventListener('DOMContentLoaded', () => {
   const modal = document.getElementById('projectModal');
   const modalBody = document.getElementById('modalBody');
   const modalClose = document.getElementById('modalClose');
+  let lastModalTrigger = null;
 
   const closeModal = () => {
     modal?.classList.remove('open');
     modal?.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+      lastModalTrigger.focus();
+      lastModalTrigger = null;
+    }
   };
 
-  const openModal = (key) => {
+  const elWithText = (tag, text, className) => {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  };
+
+  const openModal = (key, triggerEl) => {
     const p = projectData[key];
     if (!p || !modal || !modalBody) return;
+    lastModalTrigger = triggerEl || document.activeElement;
 
-    const flowHtml = p.flow
-      .map(step => `<span class="modal-flow-node">${step}</span>`)
-      .join('<span class="arch-arrow">→</span>');
+    const frag = document.createDocumentFragment();
 
-    const metricsHtml = p.metrics
-      .map(m => `<div class="modal-metric-box"><strong>${m.val}</strong><span>${m.label}</span></div>`)
-      .join('');
+    const tagEl = elWithText('span', p.tag, 'project-tag');
+    tagEl.style.display = 'inline-block';
+    tagEl.style.marginBottom = '10px';
+    frag.appendChild(tagEl);
 
-    const highlightsHtml = p.highlights.map(item => `<li>${item}</li>`).join('');
-    const stackHtml = p.stack.map(s => `<span class="chip">${s}</span>`).join('');
+    const titleEl = elWithText('h3', p.title);
+    titleEl.id = 'modalTitle';
+    frag.appendChild(titleEl);
 
-    modalBody.innerHTML = `
-      <span class="project-tag" style="display:inline-block;margin-bottom:10px;">${p.tag}</span>
-      <h3 id="modalTitle">${p.title}</h3>
-      <p style="color:var(--text-muted);font-size:0.96rem;">${p.summary}</p>
+    const summaryEl = elWithText('p', p.summary);
+    summaryEl.style.color = 'var(--text-muted)';
+    summaryEl.style.fontSize = '0.96rem';
+    frag.appendChild(summaryEl);
 
-      <div class="modal-metrics">${metricsHtml}</div>
+    const metricsWrap = elWithText('div', undefined, 'modal-metrics');
+    p.metrics.forEach((m) => {
+      const box = elWithText('div', undefined, 'modal-metric-box');
+      box.appendChild(elWithText('strong', m.val));
+      box.appendChild(elWithText('span', m.label));
+      metricsWrap.appendChild(box);
+    });
+    frag.appendChild(metricsWrap);
 
-      <div class="modal-block">
-        <h4>Architecture Flow</h4>
-        <div class="modal-flow">${flowHtml}</div>
-      </div>
+    const flowBlock = elWithText('div', undefined, 'modal-block');
+    flowBlock.appendChild(elWithText('h4', 'Architecture Flow'));
+    const flowWrap = elWithText('div', undefined, 'modal-flow');
+    p.flow.forEach((step, idx) => {
+      if (idx > 0) flowWrap.appendChild(elWithText('span', '→', 'arch-arrow'));
+      flowWrap.appendChild(elWithText('span', step, 'modal-flow-node'));
+    });
+    flowBlock.appendChild(flowWrap);
+    frag.appendChild(flowBlock);
 
-      <div class="modal-block">
-        <h4>Key Execution Highlights</h4>
-        <ul>${highlightsHtml}</ul>
-      </div>
+    const hiBlock = elWithText('div', undefined, 'modal-block');
+    hiBlock.appendChild(elWithText('h4', 'Key Execution Highlights'));
+    const ul = document.createElement('ul');
+    p.highlights.forEach((item) => ul.appendChild(elWithText('li', item)));
+    hiBlock.appendChild(ul);
+    frag.appendChild(hiBlock);
 
-      <div class="modal-block">
-        <h4>Technologies Used</h4>
-        <div class="tech-chips" style="margin-bottom:0;">${stackHtml}</div>
-      </div>
-    `;
+    const stackBlock = elWithText('div', undefined, 'modal-block');
+    stackBlock.appendChild(elWithText('h4', 'Technologies Used'));
+    const chips = elWithText('div', undefined, 'tech-chips');
+    chips.style.marginBottom = '0';
+    p.stack.forEach((s) => chips.appendChild(elWithText('span', s, 'chip')));
+    stackBlock.appendChild(chips);
+    frag.appendChild(stackBlock);
 
+    modalBody.replaceChildren(frag);
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -311,7 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   document.querySelectorAll('[data-project]').forEach(btn => {
-    btn.addEventListener('click', () => openModal(btn.dataset.project));
+    btn.addEventListener('click', () => openModal(btn.dataset.project, btn));
   });
 
   modalClose?.addEventListener('click', closeModal);
@@ -319,7 +380,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.target === modal) closeModal();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && modal?.classList.contains('open')) closeModal();
+    if (e.key === 'Escape') {
+      if (modal?.classList.contains('open')) closeModal();
+      if (mobileDrawer?.classList.contains('open')) closeDrawer();
+    }
   });
 
   /* ------------------------------------------------------------------------
@@ -373,97 +437,157 @@ document.addEventListener('DOMContentLoaded', () => {
   skillSearch?.addEventListener('input', applySkillsFilter);
 
   /* ------------------------------------------------------------------------
-     9. Interactive CLI Terminal
+     9. Interactive CLI Terminal (Safe DOM APIs + History + Tab Autocomplete)
      ------------------------------------------------------------------------ */
   const terminalOutput = document.getElementById('terminalOutput');
   const terminalForm = document.getElementById('terminalForm');
   const terminalInput = document.getElementById('terminalInput');
+  const cmdHistory = [];
+  let cmdHistoryIdx = -1;
 
   const commands = {
-    help: () => [
-      `<span class="t-accent">Available commands:</span>`,
-      `  whoami   — Summary profile & current role`,
-      `  metrics  — Verified engineering impact numbers`,
-      `  stack    — Core observability, security & automation stack`,
-      `  certs    — Certifications, training & education`,
-      `  contact  — Email, LinkedIn & location`,
-      `  clear    — Clear terminal output`
-    ].join('\n'),
-    whoami: () => [
-      `<span class="t-accent">Aiswarya Augustine</span>`,
-      `Role     : Senior Telemetry, Observability & Vulnerability Remediation Engineer`,
-      `Company  : LSEG – London Stock Exchange Group (via TCS)`,
-      `Tenure   : Dec 2021 – Present (5+ years experience)`,
-      `Location : Bangalore, India`
-    ].join('\n'),
-    metrics: () => [
-      `<span class="t-accent">Production Impact @ Scale:</span>`,
-      `  • Global WAN Devices Monitored : 20,000+`,
-      `  • MTTR Reduction               : -40%`,
-      `  • MTTD Reduction               : -35%`,
-      `  • Splunk Ingestion Cost Cut    : 30–40%`,
-      `  • Operational Toil Automated   : 60%`,
-      `  • Enterprise Patch Compliance  : >95% (HCL BigFix)`,
-      `  • Linux Infrastructure Uptime  : 99.9%`
-    ].join('\n'),
-    stack: () => [
-      `<span class="t-accent">Core Technical Stack:</span>`,
-      `  Vuln/Patch    : HCL BigFix, Scan Analysis, Zero-Day & CVE Mitigation`,
-      `  Observability : SevOne, Splunk, Cisco PCA (Crosswork Assurance), Cisco ISE, Datadog`,
-      `  Net/Access    : HPNA (Device Access), SNMP, Cisco ISE, Check Point, BGP, OSPF, NetFlow`,
-      `  Automation    : Python, Bash, Ansible, Rundeck, REST APIs, Jenkins`,
-      `  Cloud/ITSM    : Linux, Windows, AWS, Azure, Docker, K8s, Terraform, ServiceNow, ServiceNow CMDB`
-    ].join('\n'),
-    certs: () => [
-      `<span class="t-accent">Credentials & Education:</span>`,
-      `  [PLAN] Cisco Certified Network Associate (CCNA 200-301)`,
-      `  [DONE] Ultimate DevOps Project Implementation`,
-      `  [DONE] Complete Linux Training`,
-      `  [DONE] Python & Django Training`,
-      `  [EDU ] B.E. Computer Science — Yenepoya Institute of Technology (2017–2021)`,
-      `  [PUB ] Safety and Security in Smart Cities using AI — IRJET Vol 8, Issue 7 (July 2021)`,
-      `         https://www.irjet.net/archives/V8/i7/IRJET-V8I7274.pdf`
-    ].join('\n'),
-    contact: () => [
-      `<span class="t-accent">Reach Out:</span>`,
-      `  Email    : augustineaiswarya0@gmail.com`,
-      `  LinkedIn : https://linkedin.com/in/aiswarya`,
-      `  Location : Bangalore, India`
-    ].join('\n')
+    help: () => ({
+      heading: 'Available commands:',
+      lines: [
+        '  whoami   — Summary profile & current role',
+        '  metrics  — Verified engineering impact numbers',
+        '  stack    — Core observability, security & automation stack',
+        '  certs    — Certifications, training & education',
+        '  contact  — Email, LinkedIn & location',
+        '  clear    — Clear terminal output',
+      ],
+    }),
+    whoami: () => ({
+      heading: 'Aiswarya Augustine',
+      lines: [
+        'Role     : Senior Telemetry, Observability & Vulnerability Remediation Engineer',
+        'Company  : LSEG – London Stock Exchange Group (via TCS)',
+        'Tenure   : Dec 2021 – Present (5+ years experience)',
+        'Location : Bangalore, India',
+      ],
+    }),
+    metrics: () => ({
+      heading: 'Production Impact @ Scale:',
+      lines: [
+        '  • Global WAN Devices Monitored : 20,000+',
+        '  • MTTR Reduction               : -40%',
+        '  • MTTD Reduction               : -35%',
+        '  • Splunk Ingestion Cost Cut    : 30–40%',
+        '  • Operational Toil Automated   : 60%',
+        '  • Enterprise Patch Compliance  : >95% (HCL BigFix)',
+        '  • Linux Infrastructure Uptime  : 99.9%',
+      ],
+    }),
+    stack: () => ({
+      heading: 'Core Technical Stack:',
+      lines: [
+        '  Vuln/Patch    : HCL BigFix, Scan Analysis, Zero-Day & CVE Mitigation',
+        '  Observability : SevOne, Splunk, Cisco PCA (Crosswork Assurance), Cisco ISE, Datadog',
+        '  Net/Access    : HPNA (Device Access), SNMP, Cisco ISE, Check Point, BGP, OSPF, NetFlow',
+        '  Automation    : Python, Bash, Ansible, Rundeck, REST APIs, Jenkins',
+        '  Cloud/ITSM    : Linux, Windows, AWS, Azure, Docker, K8s, Terraform, ServiceNow, ServiceNow CMDB',
+      ],
+    }),
+    certs: () => ({
+      heading: 'Credentials & Education:',
+      lines: [
+        '  [PLAN] Cisco Certified Network Associate (CCNA 200-301)',
+        '  [DONE] Ultimate DevOps Project Implementation',
+        '  [DONE] Complete Linux Training',
+        '  [DONE] Python & Django Training',
+        '  [EDU ] B.E. Computer Science — Yenepoya Institute of Technology (2017–2021)',
+        '  [PUB ] Safety and Security in Smart Cities using AI — IRJET Vol 8, Issue 7 (July 2021)',
+        '         https://www.irjet.net/archives/V8/i7/IRJET-V8I7274.pdf',
+      ],
+    }),
+    contact: () => ({
+      heading: 'Reach Out:',
+      lines: [
+        '  Email    : augustineaiswarya0@gmail.com',
+        '  LinkedIn : https://linkedin.com/in/aiswarya',
+        '  Location : Bangalore, India',
+      ],
+    }),
   };
 
-  const escapeHtml = (str) =>
-    str.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const appendTermSpan = (parent, text, className) => {
+    const span = document.createElement('span');
+    if (className) span.className = className;
+    span.textContent = text;
+    parent.appendChild(span);
+  };
 
   const runCommand = (rawCmd) => {
     const cmd = rawCmd.trim().toLowerCase();
     if (!cmd || !terminalOutput) return;
 
     if (cmd === 'clear') {
-      terminalOutput.innerHTML = '';
+      terminalOutput.replaceChildren();
       return;
     }
 
-    const header = `<span class="t-prompt">aiswarya@ops:~$</span> <span class="t-cmd">${escapeHtml(rawCmd)}</span>\n`;
-    const body = commands[cmd]
-      ? `${commands[cmd]()}\n\n`
-      : `<span class="t-muted">Command not found: ${escapeHtml(cmd)}. Type 'help' for available commands.</span>\n\n`;
+    const frag = document.createDocumentFragment();
+    appendTermSpan(frag, 'aiswarya@ops:~$', 't-prompt');
+    frag.appendChild(document.createTextNode(' '));
+    appendTermSpan(frag, rawCmd.trim(), 't-cmd');
+    frag.appendChild(document.createTextNode('\n'));
 
-    terminalOutput.insertAdjacentHTML('beforeend', header + body);
+    if (commands[cmd]) {
+      const res = commands[cmd]();
+      appendTermSpan(frag, `${res.heading}\n`, 't-accent');
+      frag.appendChild(document.createTextNode(`${res.lines.join('\n')}\n\n`));
+    } else {
+      appendTermSpan(
+        frag,
+        `Command not found: ${cmd}. Type 'help' for available commands.\n\n`,
+        't-muted',
+      );
+    }
+
+    terminalOutput.appendChild(frag);
     terminalOutput.scrollTop = terminalOutput.scrollHeight;
   };
 
-  // Initial welcome output
+  // Initial welcome output (safe DOM nodes)
   if (terminalOutput) {
-    terminalOutput.innerHTML = `<span class="t-muted">Welcome to Aiswarya's Ops Console v1.0 — type 'help' or click a command above.</span>\n\n`;
+    terminalOutput.replaceChildren();
+    appendTermSpan(
+      terminalOutput,
+      "Welcome to Aiswarya's Ops Console v1.0 — type 'help', press Tab to autocomplete, or click a command above.\n\n",
+      't-muted',
+    );
     runCommand('whoami');
   }
 
   terminalForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!terminalInput) return;
-    runCommand(terminalInput.value);
+    const raw = terminalInput.value.trim();
+    if (raw) {
+      cmdHistory.push(raw);
+      cmdHistoryIdx = cmdHistory.length;
+    }
+    runCommand(raw);
     terminalInput.value = '';
+  });
+
+  terminalInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowUp' && cmdHistory.length > 0) {
+      e.preventDefault();
+      cmdHistoryIdx = Math.max(0, cmdHistoryIdx - 1);
+      terminalInput.value = cmdHistory[cmdHistoryIdx] || '';
+    } else if (e.key === 'ArrowDown' && cmdHistory.length > 0) {
+      e.preventDefault();
+      cmdHistoryIdx = Math.min(cmdHistory.length, cmdHistoryIdx + 1);
+      terminalInput.value = cmdHistory[cmdHistoryIdx] || '';
+    } else if (e.key === 'Tab') {
+      const prefix = terminalInput.value.trim().toLowerCase();
+      const match = Object.keys(commands).find((c) => c.startsWith(prefix));
+      if (match) {
+        e.preventDefault();
+        terminalInput.value = match;
+      }
+    }
   });
 
   document.querySelectorAll('.cmd-btn').forEach(btn => {
