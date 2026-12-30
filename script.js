@@ -190,25 +190,96 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* ------------------------------------------------------------------------
-     6. Experience Domain Filter Pills
+     6. Experience Domain Filter Pills + Accessible Pagination (3 per page)
      ------------------------------------------------------------------------ */
   const expFilters = document.querySelectorAll('[data-exp-filter]');
-  const expItems = document.querySelectorAll('#expList .exp-item');
+  const expItems = Array.from(document.querySelectorAll('#expList .exp-item'));
+  const expPrevBtn = document.getElementById('expPrevBtn');
+  const expNextBtn = document.getElementById('expNextBtn');
+  const expPageStatus = document.getElementById('expPageStatus');
+  const expShowAllBtn = document.getElementById('expShowAllBtn');
+  const EXP_PAGE_SIZE = 3;
+  let activeExpFilter = 'all';
+  let expPage = 1;
+  let expShowAll = false;
+
+  const renderExperiencePage = () => {
+    const matching = expItems.filter(
+      (item) => activeExpFilter === 'all' || item.dataset.cat === activeExpFilter,
+    );
+    const totalPages = Math.max(1, Math.ceil(matching.length / EXP_PAGE_SIZE));
+    if (expPage > totalPages) expPage = totalPages;
+
+    const startIdx = expShowAll ? 0 : (expPage - 1) * EXP_PAGE_SIZE;
+    const endIdx = expShowAll ? matching.length : startIdx + EXP_PAGE_SIZE;
+    const visibleSet = new Set(matching.slice(startIdx, endIdx));
+
+    expItems.forEach((item) => {
+      item.classList.toggle('hidden', !visibleSet.has(item));
+    });
+
+    if (expPageStatus) {
+      expPageStatus.textContent = expShowAll
+        ? `Showing all ${matching.length}`
+        : `Page ${expPage} of ${totalPages}`;
+    }
+    if (expPrevBtn) expPrevBtn.disabled = expShowAll || expPage <= 1;
+    if (expNextBtn) expNextBtn.disabled = expShowAll || expPage >= totalPages;
+    if (expShowAllBtn) {
+      expShowAllBtn.textContent = expShowAll
+        ? 'Paginate (3/page)'
+        : `Show all (${matching.length})`;
+      expShowAllBtn.style.display = matching.length <= EXP_PAGE_SIZE ? 'none' : '';
+    }
+  };
 
   expFilters.forEach(pill => {
     pill.addEventListener('click', () => {
-      const filter = pill.dataset.expFilter;
+      activeExpFilter = pill.dataset.expFilter || 'all';
+      expPage = 1;
       expFilters.forEach(p => {
         const active = p === pill;
         p.classList.toggle('active', active);
         p.setAttribute('aria-selected', String(active));
       });
-      expItems.forEach(item => {
-        const show = filter === 'all' || item.dataset.cat === filter;
-        item.classList.toggle('hidden', !show);
-      });
+      renderExperiencePage();
     });
   });
+
+  expPrevBtn?.addEventListener('click', () => {
+    if (expPage > 1) {
+      expPage -= 1;
+      renderExperiencePage();
+    }
+  });
+  expNextBtn?.addEventListener('click', () => {
+    expPage += 1;
+    renderExperiencePage();
+  });
+  expShowAllBtn?.addEventListener('click', () => {
+    expShowAll = !expShowAll;
+    expPage = 1;
+    renderExperiencePage();
+  });
+  renderExperiencePage();
+
+  /* ------------------------------------------------------------------------
+     6b. Pointer-Reactive 1px Hairline Telemetry Card Parallax (Reduced-Motion Safe)
+     ------------------------------------------------------------------------ */
+  const telemetryCard = document.querySelector('.telemetry-card');
+  if (telemetryCard && !prefersReducedMotion) {
+    telemetryCard.addEventListener('pointermove', (e) => {
+      const rect = telemetryCard.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      telemetryCard.style.setProperty('--tilt-x', `${(-ny * 5).toFixed(2)}deg`);
+      telemetryCard.style.setProperty('--tilt-y', `${(nx * 5).toFixed(2)}deg`);
+    });
+    telemetryCard.addEventListener('pointerleave', () => {
+      telemetryCard.style.setProperty('--tilt-x', '0deg');
+      telemetryCard.style.setProperty('--tilt-y', '0deg');
+    });
+  }
 
   /* ------------------------------------------------------------------------
      7. Project Architecture Case Study Modal
@@ -641,5 +712,107 @@ document.addEventListener('DOMContentLoaded', () => {
     const mailtoUrl = `mailto:augustineaiswarya0@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody)}`;
     showToast('Opening your email client...');
     window.location.href = mailtoUrl;
+  });
+
+  /* ------------------------------------------------------------------------
+     12. Quick Command Palette (Cmd+K / Ctrl+K, 100% Safe DOM Nodes)
+     ------------------------------------------------------------------------ */
+  const cmdPalette = document.getElementById('cmdPalette');
+  const cmdOpenBtn = document.getElementById('cmdOpenBtn');
+  const cmdSearchInput = document.getElementById('cmdSearchInput');
+  const cmdResults = document.getElementById('cmdResults');
+
+  const jumpToSection = (id) => {
+    const target = document.querySelector(id);
+    if (!target) return;
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - getNavHeight());
+    window.scrollTo({ top, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  };
+
+  const paletteActions = [
+    { label: 'Jump to Experience Timeline', tag: 'Section', run: () => jumpToSection('#experience') },
+    { label: 'Jump to Flagship Projects', tag: 'Section', run: () => jumpToSection('#projects') },
+    { label: 'Jump to Skills & Search', tag: 'Section', run: () => jumpToSection('#skills') },
+    { label: 'Jump to Interactive Ops CLI', tag: 'Section', run: () => jumpToSection('#terminal') },
+    { label: 'Jump to Credentials & Publication', tag: 'Section', run: () => jumpToSection('#credentials') },
+    { label: 'Jump to Contact & Role Inquiry', tag: 'Section', run: () => jumpToSection('#contact') },
+    { label: 'Case Study: HCL BigFix Zero-Day Patching', tag: 'Modal', run: () => openModal('bigfix', cmdOpenBtn) },
+    { label: 'Case Study: 20,000+ Device Telemetry', tag: 'Modal', run: () => openModal('telemetry', cmdOpenBtn) },
+    { label: 'Case Study: On-Prem Cisco PCA Analytics', tag: 'Modal', run: () => openModal('cost', cmdOpenBtn) },
+    { label: 'Case Study: Cloud & DevOps Automation', tag: 'Modal', run: () => openModal('devops', cmdOpenBtn) },
+    { label: 'Toggle Light / Dark Theme', tag: 'Action', run: () => themeToggle?.click() },
+    {
+      label: 'Copy Email (augustineaiswarya0@gmail.com)',
+      tag: 'Copy',
+      run: () => {
+        navigator.clipboard?.writeText('augustineaiswarya0@gmail.com').catch(() => {});
+        showToast('Copied: augustineaiswarya0@gmail.com');
+      },
+    },
+    {
+      label: 'Download Resume (PDF)',
+      tag: 'PDF',
+      run: () => {
+        const link = document.createElement('a');
+        link.href = 'Aiswarya_Augustine_CV-1.pdf';
+        link.download = 'Aiswarya_Augustine_CV.pdf';
+        link.click();
+      },
+    },
+  ];
+
+  const closeCmdPalette = () => {
+    cmdPalette?.classList.remove('open');
+    cmdPalette?.setAttribute('aria-hidden', 'true');
+  };
+
+  const renderCmdResults = (query = '') => {
+    if (!cmdResults) return;
+    const q = query.trim().toLowerCase();
+    const matches = paletteActions.filter(
+      (a) => !q || a.label.toLowerCase().includes(q) || a.tag.toLowerCase().includes(q),
+    );
+    const frag = document.createDocumentFragment();
+    matches.forEach((act) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cmd-item-btn';
+      btn.appendChild(elWithText('span', act.label));
+      btn.appendChild(elWithText('span', act.tag, 'cmd-item-tag'));
+      btn.addEventListener('click', () => {
+        closeCmdPalette();
+        act.run();
+      });
+      li.appendChild(btn);
+      frag.appendChild(li);
+    });
+    cmdResults.replaceChildren(frag);
+  };
+
+  const openCmdPalette = () => {
+    if (!cmdPalette) return;
+    cmdPalette.classList.add('open');
+    cmdPalette.setAttribute('aria-hidden', 'false');
+    if (cmdSearchInput) {
+      cmdSearchInput.value = '';
+      renderCmdResults('');
+      cmdSearchInput.focus();
+    }
+  };
+
+  cmdOpenBtn?.addEventListener('click', openCmdPalette);
+  cmdSearchInput?.addEventListener('input', () => renderCmdResults(cmdSearchInput.value));
+  cmdPalette?.addEventListener('click', (e) => {
+    if (e.target === cmdPalette) closeCmdPalette();
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (cmdPalette?.classList.contains('open')) closeCmdPalette();
+      else openCmdPalette();
+    } else if (e.key === 'Escape' && cmdPalette?.classList.contains('open')) {
+      closeCmdPalette();
+    }
   });
 });

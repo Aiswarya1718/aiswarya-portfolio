@@ -88,6 +88,11 @@
       </nav>
 
       <div class="nav-actions">
+        <button class="cmd-trigger" id="cmdOpenBtn" type="button" aria-label="Open quick command palette" title="Quick Jump (⌘K or Ctrl+K)">
+          <span>Jump</span>
+          <kbd>⌘K</kbd>
+        </button>
+
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
           <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -534,6 +539,15 @@
               <p>Used <strong>HPNA</strong> to access and manage network devices (+25% compliance accuracy), maintained Linux (Ubuntu/CentOS) at <strong>99.9% uptime</strong>, and aligned <strong>ServiceNow CMDB</strong> with ITIL SLAs.</p>
             </li>
           </ul>
+
+          <nav class="pagination-bar" id="expPagination" aria-label="Experience items pagination">
+            <div class="pagination-controls">
+              <button type="button" class="page-btn" id="expPrevBtn" aria-label="Previous experience page">&larr; Prev</button>
+              <span class="page-status" id="expPageStatus">Page 1 of 3</span>
+              <button type="button" class="page-btn" id="expNextBtn" aria-label="Next experience page">Next &rarr;</button>
+            </div>
+            <button type="button" class="page-btn page-toggle" id="expShowAllBtn">Show all (9)</button>
+          </nav>
         </div>
       </div>
     </section>
@@ -1015,6 +1029,18 @@
       <a href="#top" class="back-to-top">Back to top ↑</a>
     </div>
   </footer>
+
+  <!-- Quick Command Palette (Cmd+K / Ctrl+K) -->
+  <div class="cmd-overlay" id="cmdPalette" role="dialog" aria-modal="true" aria-label="Quick navigation command palette" aria-hidden="true">
+    <div class="cmd-dialog">
+      <div class="cmd-search-row">
+        <span class="cmd-prompt-icon" aria-hidden="true">&gt;_</span>
+        <input type="text" id="cmdSearchInput" maxlength="64" placeholder="Jump to section, open case study, download CV, toggle theme..." autocomplete="off" aria-label="Search portfolio commands">
+        <kbd class="cmd-esc">ESC</kbd>
+      </div>
+      <ul class="cmd-results" id="cmdResults" role="listbox"></ul>
+    </div>
+  </div>
 
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
