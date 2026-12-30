@@ -2188,6 +2188,124 @@ section.section > .container {
   will-change: transform;
 }
 
+.telemetry-owner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+/* Attributed Career Track Record Ledger (replaces ambiguous floating metric boxes) */
+.track-record-shell {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  overflow: hidden;
+}
+
+.track-record-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.35);
+}
+
+[data-theme="light"] .track-record-header,
+[data-theme="light"] .track-record-footer {
+  background: rgba(241, 245, 249, 0.85);
+}
+
+.track-record-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.track-record-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.track-record-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.track-record-cell {
+  padding: 22px 20px;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.track-record-cell:last-child {
+  border-right: 0;
+}
+
+.track-record-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.track-record-detail {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.track-record-footer {
+  padding: 11px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  background: rgba(15, 23, 42, 0.25);
+}
+
+.track-record-footer strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .track-record-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .track-record-cell {
+    border-bottom: 1px solid var(--border);
+  }
+  .track-record-cell:nth-child(2n) {
+    border-right: 0;
+  }
+  .track-record-cell:nth-last-child(-n+2) {
+    border-bottom: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .track-record-grid {
+    grid-template-columns: 1fr;
+  }
+  .track-record-cell {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .track-record-cell:last-child {
+    border-bottom: 0;
+  }
+}
+
 /* Navbar Cmd+K Trigger */
 .cmd-trigger {
   display: inline-flex;
