@@ -3,13 +3,57 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:;">
   <title>Aiswarya Augustine — Network Reliability Engineer</title>
+  <link rel="canonical" href="https://aiswarya1718.github.io/aiswarya-portfolio/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070b14'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='sans-serif' font-size='14' font-weight='700' fill='%2322d3ee'%3EAA%3C/text%3E%3C/svg%3E">
   <meta name="description" content="Portfolio of Aiswarya Augustine, Network Reliability Engineer with 5+ years of experience building telemetry pipelines, HCL BigFix vulnerability remediation, Cisco PCA (Crosswork Assurance), Cisco ISE, ServiceNow, and automation across 20,000+ global devices at LSEG.">
   <meta property="og:title" content="Aiswarya Augustine — Network Reliability Engineer">
   <meta property="og:description" content="5+ years at LSEG (via TCS) · SevOne, Splunk, Cisco PCA, Cisco ISE, HCL BigFix, HPNA &amp; Python automation across 20,000+ global devices.">
+  <meta property="og:url" content="https://aiswarya1718.github.io/aiswarya-portfolio/">
   <meta property="og:image" content="https://aiswarya1718.github.io/aiswarya-portfolio/profile.jpg">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Aiswarya Augustine — Network Reliability Engineer">
+  <meta name="twitter:description" content="Telemetry pipelines, HCL BigFix zero-day defense, Cisco PCA, Cisco ISE &amp; Python automation across 20,000+ global devices at LSEG.">
+  <meta name="twitter:image" content="https://aiswarya1718.github.io/aiswarya-portfolio/profile.jpg">
   <meta name="theme-color" content="#070b14">
+
+  <!-- Structured Data (JSON-LD Person Schema) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Aiswarya Augustine",
+      "jobTitle": "Network Reliability Engineer",
+      "url": "https://aiswarya1718.github.io/aiswarya-portfolio/",
+      "image": "https://aiswarya1718.github.io/aiswarya-portfolio/profile.jpg",
+      "sameAs": [
+        "https://linkedin.com/in/aiswarya",
+        "https://github.com/Aiswarya1718"
+      ],
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Bangalore",
+        "addressCountry": "IN"
+      },
+      "knowsAbout": [
+        "Network Reliability Engineering",
+        "SevOne",
+        "Splunk",
+        "Cisco PCA (Crosswork Assurance)",
+        "Cisco ISE",
+        "HCL BigFix",
+        "HPNA",
+        "ServiceNow",
+        "Python",
+        "Ansible",
+        "Terraform"
+      ]
+    }
+  </script>
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,6 +63,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a href="#top" class="skip-link">Skip to main content</a>
   <div class="bg-mesh" aria-hidden="true"></div>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
@@ -43,6 +88,11 @@
       </nav>
 
       <div class="nav-actions">
+        <button class="cmd-trigger" id="cmdOpenBtn" type="button" aria-label="Open quick command palette" title="Quick Jump (⌘K or Ctrl+K)">
+          <span>Jump</span>
+          <kbd>⌘K</kbd>
+        </button>
+
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
           <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
@@ -112,7 +162,7 @@
           </div>
           <div class="hero-identity">
             <div class="hero-avatar-wrap">
-              <img src="profile.jpg" alt="Portrait of Aiswarya Augustine, Network Reliability Engineer" class="hero-avatar" width="112" height="112">
+              <img src="profile-avatar.jpg" alt="Portrait of Aiswarya Augustine, Network Reliability Engineer" class="hero-avatar" width="112" height="112" fetchpriority="high" decoding="async">
               <span class="hero-avatar-status" title="Open to opportunities" aria-hidden="true"></span>
             </div>
             <div>
@@ -123,10 +173,10 @@
             </div>
           </div>
           <p class="hero-subtitle">
-            Building resilient telemetry pipelines &amp; zero-day endpoint defense across 20,000+ global devices.
+            20,000 global devices. Zero room for blind spots.
           </p>
           <p class="hero-desc">
-            5+ years of enterprise experience at <strong>LSEG (London Stock Exchange Group)</strong> via TCS — running <strong>SevOne, Splunk, Cisco PCA (Crosswork Assurance), and Cisco ISE</strong> observability alongside <strong>HCL BigFix</strong> patching, <strong>ServiceNow</strong>, and <strong>Python/Bash automation</strong>.
+            When a financial network slows down, you don't get twenty minutes to guess why. For five years at <strong>LSEG (London Stock Exchange Group)</strong> via TCS, I've built the <strong>SevOne, Splunk, and Cisco PCA</strong> pipelines that surface faults in seconds, closed zero-day gaps with <strong>HCL BigFix</strong>, and automated away 60% of manual ops work in <strong>Python and Bash</strong>.
           </p>
 
           <div class="hero-cta">
@@ -180,15 +230,16 @@
           </div>
         </div>
 
-        <!-- Interactive Telemetry & Patch Pipeline Widget -->
-        <aside class="telemetry-card" aria-label="Interactive Architecture Showcase">
+        <!-- Interactive Architecture Showcase (Aiswarya's LSEG Systems) -->
+        <aside class="telemetry-card" aria-label="Aiswarya's LSEG Production Architecture">
           <div class="telemetry-topbar">
-            <div class="window-dots" aria-hidden="true">
-              <span></span><span></span><span></span>
+            <div class="telemetry-owner-badge">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>My LSEG Architecture</span>
             </div>
             <div class="telemetry-tabs" role="tablist">
-              <button class="telemetry-tab active" role="tab" aria-selected="true" data-tab="telemetry">telemetry.flow</button>
-              <button class="telemetry-tab" role="tab" aria-selected="false" data-tab="patch">bigfix.sla</button>
+              <button class="telemetry-tab active" role="tab" aria-selected="true" data-tab="telemetry">Observability</button>
+              <button class="telemetry-tab" role="tab" aria-selected="false" data-tab="patch">BigFix Patching</button>
             </div>
           </div>
 
@@ -301,33 +352,38 @@
       </div>
     </section>
 
-    <!-- Impact Metrics Strip -->
-    <section class="metrics-section" aria-label="Career Impact Metrics">
+    <!-- Attributed Career Track Record Ledger -->
+    <section class="metrics-section" aria-label="Aiswarya's Verified Career Track Record at LSEG">
       <div class="container">
-        <div class="metrics-grid reveal">
-          <div class="metric-card">
-            <div class="metric-value" data-count="20000" data-suffix="+">20,000+</div>
-            <div class="metric-label">Global WAN Devices Monitored</div>
+        <div class="track-record-shell reveal">
+          <div class="track-record-header">
+            <span class="track-record-eyebrow">Five Years in Production · LSEG (2021–Present)</span>
+            <span class="track-record-sub">Not promises. Measured results.</span>
           </div>
-          <div class="metric-card">
-            <div class="metric-value" data-count="40" data-suffix="%">40%</div>
-            <div class="metric-label">MTTR Reduction in Ops</div>
+          <div class="track-record-grid">
+            <div class="track-record-cell">
+              <div class="metric-value" data-count="20000" data-suffix="+">20,000+</div>
+              <div class="track-record-title">Global WAN &amp; Endpoint Fleet</div>
+              <div class="track-record-detail">Monitored via SevOne, Splunk, Cisco PCA &amp; HPNA</div>
+            </div>
+            <div class="track-record-cell">
+              <div class="metric-value" data-prefix="-" data-count="40" data-suffix="%">-40%</div>
+              <div class="track-record-title">Faster Incident Recovery (MTTR)</div>
+              <div class="track-record-detail">Unified telemetry pipelines &amp; automated runbooks</div>
+            </div>
+            <div class="track-record-cell">
+              <div class="metric-value" data-prefix=">" data-count="95" data-suffix="%">&gt;95%</div>
+              <div class="track-record-title">Global Patch Compliance</div>
+              <div class="track-record-detail">HCL BigFix rollouts &amp; zero-day CVE remediation</div>
+            </div>
+            <div class="track-record-cell">
+              <div class="metric-value" data-prefix="-" data-count="60" data-suffix="%">-60%</div>
+              <div class="track-record-title">Less Manual Ops Toil</div>
+              <div class="track-record-detail">Automated with Python, Bash, Ansible &amp; Rundeck</div>
+            </div>
           </div>
-          <div class="metric-card">
-            <div class="metric-value">30–40%</div>
-            <div class="metric-label">Splunk Cost &amp; Ingest Cut</div>
-          </div>
-          <div class="metric-card">
-            <div class="metric-value" data-count="60" data-suffix="%">60%</div>
-            <div class="metric-label">Operational Toil Automated</div>
-          </div>
-          <div class="metric-card">
-            <div class="metric-value" data-prefix=">" data-count="95" data-suffix="%">&gt;95%</div>
-            <div class="metric-label">Patch Compliance Achieved</div>
-          </div>
-          <div class="metric-card">
-            <div class="metric-value">99.9%</div>
-            <div class="metric-label">Linux Infra Uptime</div>
+          <div class="track-record-footer">
+            <span>Also delivered: <strong>30–40% Splunk ingestion cost reduction</strong> &middot; <strong>99.9% Linux uptime</strong> (Ubuntu &amp; CentOS) &middot; <strong>-35% MTTD</strong></span>
           </div>
         </div>
       </div>
@@ -337,21 +393,21 @@
     <section class="section" id="about">
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-tag">About Me</span>
-          <h2 class="section-title">Bridging enterprise visibility, security &amp; automation.</h2>
-          <p class="section-desc">Building systems that detect issues before users notice and close vulnerabilities before threats materialize.</p>
+          <span class="section-tag">The Craft</span>
+          <h2 class="section-title">Visibility without noise. Security without slowdown.</h2>
+          <p class="section-desc">Most global networks drown in alerts and fall behind on patches. I build systems that do the exact opposite.</p>
         </div>
 
         <div class="about-grid">
           <div class="about-copy reveal">
             <p>
-              I'm a <strong>Network Reliability Engineer</strong> with <strong>5+ years of experience</strong> building telemetry pipelines, running endpoint vulnerability remediation, and automating network and systems operations across <strong>20,000+ global devices</strong> at <strong>LSEG (London Stock Exchange Group)</strong> through TCS.
+              Five years ago, I stepped into one of the highest-stakes environments in finance: keeping <strong>20,000+ global devices</strong> online at <strong>LSEG (London Stock Exchange Group)</strong> via TCS.
             </p>
             <p>
-              My work sits at the intersection of <strong>high-scale telemetry engineering</strong> and <strong>enterprise vulnerability remediation</strong>. On one side, I architect SNMP, syslog, and streaming telemetry pipelines across <strong>SevOne, Splunk, Cisco PCA (Crosswork Assurance), and Cisco ISE</strong> — cutting MTTR by 40% and observability costs by 30–40%.
+              Here's the problem with most enterprise monitoring: too many dashboards, too much alert noise, and runaway ingestion bills. By tuning <strong>SevOne, Splunk, Cisco PCA (Crosswork Assurance), and Cisco ISE</strong> telemetry from the ground up, I helped cut incident recovery time (MTTR) by <strong>40%</strong> — and trimmed Splunk ingest spend by <strong>30–40%</strong>.
             </p>
             <p>
-              On the other, I execute full-lifecycle patch management with <strong>HCL BigFix</strong>, vulnerability scan analysis, and zero-day response — aligned with <strong>ServiceNow</strong> and ITIL governance while eliminating 60% of operational toil via <strong>Python, Bash, REST APIs, and Rundeck</strong>.
+              And when a zero-day CVE drops, speed matters just as much as safety. Using <strong>HCL BigFix</strong>, staging validation, and <strong>Python, Bash, REST API, and Rundeck</strong> automation, I've kept global patch compliance above <strong>95%</strong> while removing <strong>60%</strong> of repetitive operational toil.
             </p>
 
             <div class="about-quickfacts">
@@ -489,6 +545,15 @@
               <p>Used <strong>HPNA</strong> to access and manage network devices (+25% compliance accuracy), maintained Linux (Ubuntu/CentOS) at <strong>99.9% uptime</strong>, and aligned <strong>ServiceNow CMDB</strong> with ITIL SLAs.</p>
             </li>
           </ul>
+
+          <nav class="pagination-bar" id="expPagination" aria-label="Experience items pagination">
+            <div class="pagination-controls">
+              <button type="button" class="page-btn" id="expPrevBtn" aria-label="Previous experience page">&larr; Prev</button>
+              <span class="page-status" id="expPageStatus">Page 1 of 3</span>
+              <button type="button" class="page-btn" id="expNextBtn" aria-label="Next experience page">Next &rarr;</button>
+            </div>
+            <button type="button" class="page-btn page-toggle" id="expShowAllBtn">Show all (9)</button>
+          </nav>
         </div>
       </div>
     </section>
@@ -497,9 +562,9 @@
     <section class="section" id="projects">
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-tag">Case Studies</span>
-          <h2 class="section-title">Flagship engineering projects &amp; measurable outcomes.</h2>
-          <p class="section-desc">Click any project to inspect its architecture flow, execution details, and verified impact.</p>
+          <span class="section-tag">Four Systems</span>
+          <h2 class="section-title">Built for 20,000 devices. Proven under real pressure.</h2>
+          <p class="section-desc">Every case study below ran in live production. Click any card to inspect the architecture and numbers.</p>
         </div>
 
         <div class="projects-grid">
@@ -733,9 +798,9 @@
     <section class="section" id="terminal">
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-tag">Interactive CLI</span>
-          <h2 class="section-title">Inspect my profile from the terminal.</h2>
-          <p class="section-desc">Click a quick command below or type your own (<code>help</code>, <code>whoami</code>, <code>metrics</code>, <code>stack</code>, <code>certs</code>, <code>contact</code>, <code>clear</code>).</p>
+          <span class="section-tag">One More Thing</span>
+          <h2 class="section-title">Don't just read a resume. Query it.</h2>
+          <p class="section-desc">Type <code>whoami</code>, <code>metrics</code>, or <code>stack</code> — press <code>Tab</code> to autocomplete, or click any command below.</p>
         </div>
 
         <div class="terminal-card reveal">
@@ -839,9 +904,9 @@
     <section class="section" id="contact">
       <div class="container">
         <div class="section-header reveal">
-          <span class="section-tag">Contact</span>
-          <h2 class="section-title">Ready to strengthen your network reliability.</h2>
-          <p class="section-desc">Reach out directly via email or LinkedIn to discuss Network Reliability, Observability, Vulnerability Management, and Automation roles.</p>
+          <span class="section-tag">Let's Build</span>
+          <h2 class="section-title">Your network deserves fewer outages and cleaner telemetry.</h2>
+          <p class="section-desc">Hiring for Network Reliability, Observability, Vulnerability Management, or Infrastructure Automation? Let's talk.</p>
         </div>
 
         <div class="contact-grid reveal">
@@ -921,20 +986,20 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="senderName">Your Name</label>
-                  <input type="text" id="senderName" required placeholder="Alex Rivera">
+                  <input type="text" id="senderName" required maxlength="80" autocomplete="name" placeholder="Alex Rivera">
                 </div>
                 <div class="form-group">
                   <label for="senderEmail">Your Email</label>
-                  <input type="email" id="senderEmail" required placeholder="alex@company.com">
+                  <input type="email" id="senderEmail" required maxlength="120" autocomplete="email" placeholder="alex@company.com">
                 </div>
               </div>
               <div class="form-group">
                 <label for="msgSubject">Subject</label>
-                <input type="text" id="msgSubject" required placeholder="Network Reliability Engineer Opportunity">
+                <input type="text" id="msgSubject" required maxlength="140" placeholder="Network Reliability Engineer Opportunity">
               </div>
               <div class="form-group">
                 <label for="msgBody">Message</label>
-                <textarea id="msgBody" required placeholder="Hi Aiswarya, I came across your portfolio and would love to discuss a role..."></textarea>
+                <textarea id="msgBody" required maxlength="1200" placeholder="Hi Aiswarya, I came across your portfolio and would love to discuss a role..."></textarea>
               </div>
               <button type="submit" class="btn btn-primary btn-cta-glow" style="width:100%;">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -971,9 +1036,21 @@
     </div>
   </footer>
 
+  <!-- Quick Command Palette (Cmd+K / Ctrl+K) -->
+  <div class="cmd-overlay" id="cmdPalette" role="dialog" aria-modal="true" aria-label="Quick navigation command palette" aria-hidden="true">
+    <div class="cmd-dialog">
+      <div class="cmd-search-row">
+        <span class="cmd-prompt-icon" aria-hidden="true">&gt;_</span>
+        <input type="text" id="cmdSearchInput" maxlength="64" placeholder="Jump to section, open case study, download CV, toggle theme..." autocomplete="off" aria-label="Search portfolio commands">
+        <kbd class="cmd-esc">ESC</kbd>
+      </div>
+      <ul class="cmd-results" id="cmdResults" role="listbox"></ul>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js"></script>
+  <script src="script.js" defer></script>
 </body>
 </html>
